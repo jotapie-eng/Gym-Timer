@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gym Timer" />
+  <title>Gym Timer</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #161618;
+      --card-light: #242428;
+      --text: #ffffff;
+      --muted: #8e8e93;
+      --green: #30d158;
+      --cyan: #64d2ff;
+      --orange: #ff9f0a;
+      --red: #ff453a;
+      --mint: #63e6e2;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    .app {
+      min-height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.3px;
+    }
+
+    .sound-btn {
+      background: var(--card);
+      border: 1px solid #2c2c2e;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Vista Configuración */
+    .config-view {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .banner-done {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--mint);
+      padding: 6px 0;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .card-label {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+      margin-bottom: 14px;
+    }
+
+    .time-adjusters {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .time-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .time-col span.unit {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .time-val {
+      font-size: 44px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .colon {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: -20px;
+    }
+
+    .step-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn-step {
+      flex: 1;
+      background: var(--card-light);
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      padding: 12px 0;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-step:active {
+      opacity: 0.6;
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: var(--card-light);
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 0;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .preset-btn.active {
+      background: var(--orange);
+      color: #000;
+    }
+
+    .row-setting {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+    }
+
+    .row-setting + .row-setting {
+      border-top: 1px solid #2c2c2e;
+      margin-top: 6px;
+      padding-top: 14px;
+    }
+
+    .row-title {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .mini-stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      background: var(--card-light);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .mini-val {
+      min-width: 72px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Switch estilo iOS */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 52px;
+      height: 30px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background-color: #39393d;
+      border-radius: 30px;
+      transition: 0.25s;
+      cursor: pointer;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 24px;
+      width: 24px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.25s;
+    }
+
+    input:checked + .slider {
+      background-color: var(--orange);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    .btn-start {
+      margin-top: auto;
+      width: 100%;
+      padding: 20px;
+      border-radius: 18px;
+      border: none;
+      background: var(--green);
+      color: #000;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-start:disabled {
+      background: #3a3a3c;
+      color: #8e8e93;
+    }
+
+    /* Vista Activa */
+    .active-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+    }
+
+    .phase-header {
+      text-align: center;
+    }
+
+    .phase-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+
+    .round-subtitle {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .ring-container {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: #242428;
+      stroke-width: 18;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 18;
+      stroke-linecap: round;
+      transition: stroke 0.2s;
+    }
+
+    .timer-digits {
+      position: absolute;
+      font-size: 68px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1px;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .btn-ctrl {
+      flex: 1;
+      padding: 20px;
+      border-radius: 18px;
+      border: none;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-reset {
+      background: rgba(255, 69, 58, 0.2);
+      color: var(--red);
+    }
+
+    .btn-pause {
+      background: var(--orange);
+      color: #000;
+    }
+
+    .btn-resume {
+      background: var(--green);
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Gym Timer</h1>
+      <button id="soundToggle" class="sound-btn">🔊 Sonido: SÍ</button>
+    </header>
+
+    <!-- PANTALLA DE CONFIGURACIÓN -->
+    <main id="configView" class="config-view">
+      <div id="doneBanner" class="banner-done hidden">¡Buen entrenamiento! 💪</div>
+
+      <div class="card">
+        <div class="card-label">TIEMPO DE CUENTA ATRÁS</div>
+
+        <div class="time-adjusters">
+          <div class="time-col">
+            <span class="unit">MINUTOS</span>
+            <div id="minDisplay" class="time-val">00</div>
+            <div class="step-row">
+              <button class="btn-step" onclick="adjustMin(-1)">−</button>
+              <button class="btn-step" onclick="adjustMin(1)">+</button>
+            </div>
+          </div>
+
+          <div class="colon">:</div>
+
+          <div class="time-col">
+            <span class="unit">SEGUNDOS</span>
+            <div id="secDisplay" class="time-val">45</div>
+            <div class="step-row">
+              <button class="btn-step" onclick="adjustSec(-5)">−5</button>
+              <button class="btn-step" onclick="adjustSec(5)">+5</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="presets">
+          <button class="preset-btn" data-m="0" data-s="30" onclick="setPreset(0,30)">30s</button>
+          <button class="preset-btn" data-m="0" data-s="45" onclick="setPreset(0,45)">45s</button>
+          <button class="preset-btn" data-m="1" data-s="0" onclick="setPreset(1,0)">1m</button>
+          <button class="preset-btn" data-m="1" data-s="30" onclick="setPreset(1,30)">90s</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-setting">
+          <span class="row-title">Repetir sin límite (Bucle)</span>
+          <label class="switch">
+            <input type="checkbox" id="infiniteToggle" onchange="toggleInfinite()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div id="roundsRow" class="row-setting">
+          <span class="row-title">Series</span>
+          <div class="mini-stepper">
+            <button class="mini-btn" onclick="adjustRounds(-1)">−</button>
+            <span id="roundsDisplay" class="mini-val" style="color: var(--orange);">5</span>
+            <button class="mini-btn" onclick="adjustRounds(1)">+</button>
+          </div>
+        </div>
+
+        <div class="row-setting">
+          <span class="row-title">Descanso</span>
+          <div class="mini-stepper">
+            <button class="mini-btn" onclick="adjustRest(-5)">−</button>
+            <span id="restDisplay" class="mini-val" style="color: var(--cyan);">15 s</span>
+            <button class="mini-btn" onclick="adjustRest(5)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="startBtn" class="btn-start" onclick="startWorkout()">▶ INICIAR</button>
+    </main>
+
+    <!-- PANTALLA ACTIVA DEL RELOJ -->
+    <main id="activeView" class="active-view hidden">
+      <div class="phase-header">
+        <div id="phaseTitle" class="phase-title" style="color: var(--green);">EJERCICIO</div>
+        <div id="roundSubtitle" class="round-subtitle">Serie 1 de 5</div>
+      </div>
+
+      <div class="ring-container">
+        <svg class="ring-svg" viewBox="0 0 260 260">
+          <circle class="ring-bg" cx="130" cy="130" r="114"></circle>
+          <circle id="ringProgress" class="ring-progress" cx="130" cy="130" r="114"></circle>
+        </svg>
+        <div id="timerDigits" class="timer-digits">00:45</div>
+      </div>
+
+      <div class="controls-row">
+        <button class="btn-ctrl btn-reset" onclick="resetWorkout()">■ Reiniciar</button>
+        <button id="pauseBtn" class="btn-ctrl btn-pause" onclick="togglePause()">❚❚ Pausar</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Configuración
+    let workMin = 0;
+    let workSec = 45;
+    let restSec = 15;
+    let totalRounds = 5;
+    let isInfinite = false;
+    let soundEnabled = true;
+
+    // Estado del reloj
+    let phase = 'idle'; // 'idle' | 'work' | 'rest' | 'finished'
+    let currentRound = 1;
+    let isRunning = false;
+    let phaseDurationMs = 45000;
+    let phaseEndTime = 0;
+    let pausedRemainingMs = 0;
+    let intervalId = null;
+    let audioCtx = null;
+    let wakeLock = null;
+
+    const CIRCUMFERENCE = 2 * Math.PI * 114;
+    const ringEl = document.getElementById('ringProgress');
+    ringEl.style.strokeDasharray = CIRCUMFERENCE;
+    ringEl.style.strokeDashoffset = 0;
+
+    // Cargar preferencias guardadas
+    function loadSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('gymTimerSettings'));
+        if (saved) {
+          workMin = saved.workMin ?? 0;
+          workSec = saved.workSec ?? 45;
+          restSec = saved.restSec ?? 15;
+          totalRounds = saved.totalRounds ?? 5;
+          isInfinite = saved.isInfinite ?? false;
+          soundEnabled = saved.soundEnabled ?? true;
+        }
+      } catch (e) {}
+      renderConfig();
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem('gymTimerSettings', JSON.stringify({
+          workMin, workSec, restSec, totalRounds, isInfinite, soundEnabled
+        }));
+      } catch (e) {}
+    }
+
+    function renderConfig() {
+      document.getElementById('minDisplay').textContent = String(workMin).padStart(2, '0');
+      document.getElementById('secDisplay').textContent = String(workSec).padStart(2, '0');
+      document.getElementById('roundsDisplay').textContent = totalRounds;
+      document.getElementById('restDisplay').textContent = restSec === 0 ? 'Sin descanso' : `${restSec} s`;
+      document.getElementById('infiniteToggle').checked = isInfinite;
+      document.getElementById('roundsRow').classList.toggle('hidden', isInfinite);
+      document.getElementById('soundToggle').textContent = soundEnabled ? '🔊 Sonido: SÍ' : '🔇 Sonido: NO';
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const m = Number(btn.dataset.m);
+        const s = Number(btn.dataset.s);
+        btn.classList.toggle('active', m === workMin && s === workSec);
+      });
+
+      const totalMs = (workMin * 60 + workSec) * 1000;
+      document.getElementById('startBtn').disabled = totalMs <= 0;
+    }
+
+    function adjustMin(delta) {
+      workMin = Math.max(0, Math.min(59, workMin + delta));
+      saveSettings();
+      renderConfig();
+    }
+
+    function adjustSec(delta) {
+      let total = workMin * 60 + workSec + delta;
+      total = Math.max(0, Math.min(3599, total));
+      workMin = Math.floor(total / 60);
+      workSec = total % 60;
+      saveSettings();
+      renderConfig();
+    }
+
+    function setPreset(m, s) {
+      workMin = m;
+      workSec = s;
+      saveSettings();
+      renderConfig();
+    }
+
+    function adjustRounds(delta) {
+      totalRounds = Math.max(1, Math.min(50, totalRounds + delta));
+      saveSettings();
+      renderConfig();
+    }
+
+    function adjustRest(delta) {
+      restSec = Math.max(0, Math.min(300, restSec + delta));
+      saveSettings();
+      renderConfig();
+    }
+
+    function toggleInfinite() {
+      isInfinite = document.getElementById('infiniteToggle').checked;
+      saveSettings();
+      renderConfig();
+    }
+
+    document.getElementById('soundToggle').addEventListener('click', () => {
+      initAudio();
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) beep(880, 0.08, 0);
+      saveSettings();
+      renderConfig();
+    });
+
+    // Audio sintetizado (sin archivos externos)
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function beep(freq, duration, delay) {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.45, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    // Evitar que se apague la pantalla
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        }
+      } catch (e) {}
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && isRunning) {
+        requestWakeLock();
+      }
+    });
+
+    // Control del temporizador
+    function startWorkout() {
+      const workMs = (workMin * 60 + workSec) * 1000;
+      if (workMs <= 0) return;
+
+      initAudio();
+      requestWakeLock();
+
+      currentRound = 1;
+      phase = 'work';
+      phaseDurationMs = workMs;
+      phaseEndTime = Date.now() + workMs;
+      isRunning = true;
+
+      document.getElementById('doneBanner').classList.add('hidden');
+      document.getElementById('configView').classList.add('hidden');
+      document.getElementById('activeView').classList.remove('hidden');
+
+      beep(880, 0.14, 0);
+      updateActiveUI(workMs);
+      startLoop();
+    }
+
+    function startLoop() {
+      clearInterval(intervalId);
+      intervalId = setInterval(tick, 50);
+    }
+
+    function tick() {
+      if (!isRunning) return;
+      const remaining = phaseEndTime - Date.now();
+      if (remaining <= 0) {
+        advancePhase();
+      } else {
+        updateActiveUI(remaining);
+      }
+    }
+
+    function advancePhase() {
+      const workMs = (workMin * 60 + workSec) * 1000;
+
+      if (phase === 'work') {
+        if (!isInfinite && currentRound >= totalRounds) {
+          finishWorkout();
+          return;
+        }
+
+        if (restSec > 0) {
+          phase = 'rest';
+          phaseDurationMs = restSec * 1000;
+          phaseEndTime = Date.now() + phaseDurationMs;
+          beep(520, 0.12, 0);
+          beep(440, 0.18, 0.15);
+          updateActiveUI(phaseDurationMs);
+        } else {
+          currentRound++;
+          phase = 'work';
+          phaseDurationMs = workMs;
+          phaseEndTime = Date.now() + workMs;
+          beep(880, 0.12, 0);
+          beep(1046, 0.18, 0.14);
+          updateActiveUI(workMs);
+        }
+      } else if (phase === 'rest') {
+        currentRound++;
+        phase = 'work';
+        phaseDurationMs = workMs;
+        phaseEndTime = Date.now() + workMs;
+        beep(880, 0.12, 0);
+        beep(1046, 0.18, 0.14);
+        updateActiveUI(workMs);
+      }
+    }
+
+    function finishWorkout() {
+      clearInterval(intervalId);
+      isRunning = false;
+      phase = 'finished';
+      releaseWakeLock();
+
+      beep(660, 0.12, 0);
+      beep(880, 0.12, 0.14);
+      beep(1174, 0.3, 0.28);
+
+      document.getElementById('activeView').classList.add('hidden');
+      document.getElementById('configView').classList.remove('hidden');
+      document.getElementById('doneBanner').classList.remove('hidden');
+    }
+
+    function togglePause() {
+      initAudio();
+      const btn = document.getElementById('pauseBtn');
+      if (isRunning) {
+        pausedRemainingMs = Math.max(0, phaseEndTime - Date.now());
+        isRunning = false;
+        clearInterval(intervalId);
+        releaseWakeLock();
+        btn.textContent = '▶ Seguir';
+        btn.className = 'btn-ctrl btn-resume';
+      } else {
+        phaseEndTime = Date.now() + pausedRemainingMs;
+        isRunning = true;
+        requestWakeLock();
+        startLoop();
+        btn.textContent = '❚❚ Pausar';
+        btn.className = 'btn-ctrl btn-pause';
+      }
+    }
+
+    function resetWorkout() {
+      clearInterval(intervalId);
+      isRunning = false;
+      phase = 'idle';
+      releaseWakeLock();
+
+      const btn = document.getElementById('pauseBtn');
+      btn.textContent = '❚❚ Pausar';
+      btn.className = 'btn-ctrl btn-pause';
+
+      document.getElementById('activeView').classList.add('hidden');
+      document.getElementById('configView').classList.remove('hidden');
+    }
+
+    function updateActiveUI(remainingMs) {
+      const titleEl = document.getElementById('phaseTitle');
+      const color = phase === 'work' ? 'var(--green)' : 'var(--cyan)';
+      titleEl.textContent = phase === 'work' ? 'EJERCICIO' : 'DESCANSO';
+      titleEl.style.color = color;
+      ringEl.style.stroke = color;
+
+      document.getElementById('roundSubtitle').textContent = isInfinite
+        ? `Serie ${currentRound}`
+        : `Serie ${currentRound} de ${totalRounds}`;
+
+      const totalSec = Math.max(0, Math.ceil(remainingMs / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      document.getElementById('timerDigits').textContent =
+        `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+      const progress = Math.max(0, Math.min(1, remainingMs / phaseDurationMs));
+      ringEl.style.strokeDashoffset = CIRCUMFERENCE * (1 - progress);
+    }
+
+    loadSettings();
+  </script>
+</body>
+</html>
